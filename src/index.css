@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+html, body, #root { height: 100%; margin: 0; }
+body { background: transparent; color: #f4f4f5; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none; overflow: hidden; color-scheme: dark; }
+input, textarea { user-select: text; }
+
+/* Translucency: only surfaces use alpha (--a); text and accents stay opaque. */
+.app-window { background: rgb(10 10 13 / var(--a, 1)); }
+.surface-1 { background: rgb(17 17 22 / calc(var(--a, 1) * 0.7)); }
+.surface-2 { background: rgb(20 20 26 / calc(var(--a, 1) * 0.75)); }
+.preview-desktop { background: radial-gradient(ellipse at 50% 0%, #6b0f1a 0%, #260609 45%, #0a0a0d 90%); }
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; gap: 0.45rem; border: 1px solid rgb(255 255 255 / 0.13); background: rgb(255 255 255 / 0.04); border-radius: 0.5rem; padding: 0.4rem 0.75rem; font-size: 0.8125rem; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s; }
+  .btn:hover:not(:disabled) { background: rgb(255 42 60 / 0.14); border-color: rgb(255 42 60 / 0.6); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn-primary { background: linear-gradient(#ff3a4b, #d81d2f); border-color: #ff5a68; box-shadow: 0 0 16px rgb(255 42 60 / 0.4); }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(#ff4d5c, #e82234); box-shadow: 0 0 22px rgb(255 42 60 / 0.65); }
+  .field { background: rgb(0 0 0 / 0.35); border: 1px solid rgb(255 255 255 / 0.13); border-radius: 0.45rem; padding: 0.4rem 0.6rem; font-size: 0.8125rem; color: #f4f4f5; min-width: 0; }
+  .field:focus { outline: none; border-color: #ff2a3c; }
+  .field:disabled { opacity: 0.45; }
+  select.field option { background: #17171d; }
+  .label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.75rem; color: #a1a1aa; }
+  .chip { border: 1px solid rgb(255 255 255 / 0.15); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.75rem; cursor: pointer; }
+  .chip-on { background: #ff2a3c; border-color: #ff2a3c; }
+  .sep { width: 1px; height: 1.6rem; background: rgb(255 255 255 / 0.12); }
+  .win-btn { display: flex; width: 2.75rem; align-items: center; justify-content: center; }
+  .win-btn:hover { background: rgb(255 255 255 / 0.1); }
+  .popup { position: absolute; z-index: 30; background: #17171d; border: 1px solid rgb(255 42 60 / 0.35); border-radius: 0.6rem; box-shadow: 0 12px 40px rgb(0 0 0 / 0.6); }
+  .popup.fixed { position: fixed; }
+  .menu-item { display: block; width: 100%; text-align: left; font-size: 0.8125rem; padding: 0.4rem 0.6rem; border-radius: 0.35rem; }
+  .menu-item:hover:not(:disabled) { background: rgb(255 42 60 / 0.18); }
+  .menu-item:disabled { opacity: 0.35; }
+}
+button:focus-visible { outline: 2px solid #ff2a3c; outline-offset: 2px; }
+
+/* Toolbar hover micro-animations: plus rotation, trash lid, 360° gear. */
+.icon-plus, .icon-gear { transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
+.btn:hover:not(:disabled) .icon-plus { transform: rotate(90deg); }
+.btn:hover:not(:disabled) .icon-gear { transform: rotate(360deg); transition-duration: .7s; }
+.trash-lid { transition: transform .25s ease; transform-origin: 20px 7px; transform-box: view-box; }
+.btn:hover:not(:disabled) .trash-lid, .btn:active:not(:disabled) .trash-lid { transform: rotate(32deg) translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

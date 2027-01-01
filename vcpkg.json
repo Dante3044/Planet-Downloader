@@ -1,0 +1,8 @@
+{
+  "name": "planet-downloader",
+  "version": "1.0.0",
+  "dependencies": [
+    { "name": "curl", "default-features": false, "features": ["ssl"] },
+    "nlohmann-json"
+  ]
+}
