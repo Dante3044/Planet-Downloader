@@ -1,0 +1,88 @@
+name: Build Windows x64
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WEBVIEW2_VERSION: 1.0.2792.45
+  VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/.vcpkg-cache,readwrite
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Icons from assets/planet-logo.png
+        shell: pwsh
+        run: ./scripts/make-icons.ps1
+
+      - name: Build UI (single embedded HTML)
+        run: |
+          npm ci
+          npm run build
+
+      - name: WebView2 SDK
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/$env:WEBVIEW2_VERSION" -OutFile wv2.zip
+          Expand-Archive wv2.zip .deps/webview2
+
+      - name: Prepare vcpkg cache
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force .vcpkg-cache | Out-Null
+
+      - uses: actions/cache@v6
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-x64-static-${{ hashFiles('vcpkg.json') }}
+
+      - name: Configure
+        shell: pwsh
+        run: >
+          cmake -S . -B build -A x64
+          "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_TARGET_TRIPLET=x64-windows-static
+          "-DPD_WEBVIEW2_DIR=$env:GITHUB_WORKSPACE/.deps/webview2"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Core tests
+        run: |
+          python -m pip install pyftpdlib
+          ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        shell: pwsh
+        run: |
+          cmake --install build --config Release --prefix out/PlanetDownloader
+          Copy-Item README.md out/PlanetDownloader
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PlanetDownloader-x64-lite
+          path: out/PlanetDownloader
+
+      - name: Add media tools
+        shell: pwsh
+        run: ./scripts/fetch-tools.ps1 -Destination out/PlanetDownloader
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PlanetDownloader-x64-with-tools
+          path: out/PlanetDownloader
